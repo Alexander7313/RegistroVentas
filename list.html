@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de Ventas | Premium POS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .container-list {
+            width: 100%;
+            max-width: 900px;
+            animation: fadeIn 0.8s ease-out;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th {
+            text-align: left;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            padding: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-edit {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+        .btn-edit:hover {
+            background: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-list">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h1 style="margin-bottom: 0;">Ventas Registradas</h1>
+                <a href="index.html" style="color: var(--text-muted); text-decoration: none; font-size: 0.9rem;">+ Nueva Venta</a>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table id="salesTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Producto</th>
+                            <th>Cant.</th>
+                            <th>Precio</th>
+                            <th>Total</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: var(--text-muted);">Cargando ventas...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const salesBody = document.getElementById('salesBody');
+            
+            try {
+                const response = await fetch('api/sales.php');
+                const data = await response.json();
+                
+                salesBody.innerHTML = '';
+                
+                if (data.length === 0) {
+                    salesBody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No hay ventas registradas.</td></tr>';
+                    return;
+                }
+
+                data.forEach(sale => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>#${sale.id}</td>
+                        <td>${sale.cliente}</td>
+                        <td>${sale.producto}</td>
+                        <td>${sale.cantidad}</td>
+                        <td>$${parseFloat(sale.precio_unitario).toFixed(2)}</td>
+                        <td style="color: var(--accent); font-weight: 600;">$${parseFloat(sale.total).toFixed(2)}</td>
+                        <td>
+                            <a href="edit.html?id=${sale.id}" class="btn-edit">Editar</a>
+                        </td>
+                    `;
+                    salesBody.appendChild(row);
+                });
+            } catch (error) {
+                salesBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--danger);">Error al cargar datos.</td></tr>';
+            }
+        });
+    </script>
+</body>
+</html>

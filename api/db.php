@@ -20,9 +20,9 @@ try {
     ];
     $pdo = new PDO($dsn, $user, $pass, $options);
 
-    // 3. ACTUALIZACIÓN DE ESTRUCTURA (Forzamos recreación para el cambio de tipo)
-    $pdo->exec("DROP TABLE IF EXISTS ventas");
-    $pdo->exec("CREATE TABLE ventas (
+    // 3. ACTUALIZACIÓN DE ESTRUCTURA
+    // Verificamos que la tabla exista con los campos correctos
+    $pdo->exec("CREATE TABLE IF NOT EXISTS ventas (
         id INT AUTO_INCREMENT PRIMARY KEY,
         cliente VARCHAR(150) NOT NULL,
         producto VARCHAR(150) NOT NULL,
@@ -31,6 +31,7 @@ try {
         total DECIMAL(10,2) NOT NULL,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     )");
+
 
 
     // OPCIONAL: Eliminar la tabla vieja 'clientes' para limpieza (referente a tu imagen)
